@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import Runner from '../components/Runner';
 import { api, errorText, toApiError } from '../lib/api';
 import { computePhase, countdownSeconds, useRoomState, useServerNow } from '../lib/hooks';
 import { isConfigured, supabase } from '../lib/supabase';
@@ -168,7 +169,6 @@ function Play({ code, uid }: { code: string; uid: string }) {
   }
 
   if (phase === 'playing') {
-    const pct = Math.min(100, (local / target) * 100);
     const done = synced >= local;
     return (
       <div className="guest play">
@@ -181,9 +181,7 @@ function Play({ code, uid }: { code: string; uid: string }) {
           {local}
           <small> / {target}</small>
         </div>
-        <div className="g-bar">
-          <div className="g-fill" style={{ width: `${pct}%` }} />
-        </div>
+        <Runner taps={local} target={target} running={local < target} />
         <button
           className="tap-btn"
           onPointerDown={(e) => {

@@ -144,6 +144,37 @@ export default function Scene({ phase, progress, leaderName }: Props) {
         </g>
       )}
 
+      {/* лобби: босс сидит с рюмкой в одной руке, другой рукой зовёт всех к себе */}
+      {!drinking && (
+        <g>
+          <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+            {/* левая рука (на экране) держит рюмку */}
+            <path d="M234,298 L196,336 L196,282" stroke="#1f2a44" strokeWidth="24" />
+            <circle cx="196" cy="272" r="15" fill="#f0c8a0" stroke="none" />
+            {/* правая рука машет: «иди сюда» */}
+            <path d="M366,298 L420,308" stroke="#1f2a44" strokeWidth="24" />
+            <g className="beckon">
+              <path d="M420,308 L448,238" stroke="#1f2a44" strokeWidth="22" />
+              <circle cx="451" cy="226" r="16" fill="#f0c8a0" stroke="none" />
+              <g stroke="#f0c8a0" strokeWidth="7">
+                <path d="M441,214 L437,196" />
+                <path d="M449,211 L448,191" />
+                <path d="M458,212 L461,193" />
+                <path d="M465,218 L473,202" />
+              </g>
+            </g>
+          </g>
+          <Glass x={196} y={248} level={1} />
+          <g className="bubble">
+            <rect x="336" y="78" width="276" height="56" rx="28" fill="#fff" />
+            <path d="M372,130 L352,166 L398,130 Z" fill="#fff" />
+            <text x="474" y="114" textAnchor="middle" fontSize="23" fontWeight="800" fill="#140f24">
+              Эй, иди сюда! Выпьем!
+            </text>
+          </g>
+        </g>
+      )}
+
       {/* стол */}
       <rect x="40" y="396" width="880" height="34" rx="8" fill="#9a6236" />
       <rect x="60" y="430" width="840" height="110" fill="#6e4423" />
@@ -168,10 +199,7 @@ export default function Scene({ phase, progress, leaderName }: Props) {
 
       {/* рюмки: на столе в ожидании, в руках — во время игры */}
       {!drinking && (
-        <>
-          <Glass x={420} y={370} level={1} />
-          <Glass x={540} y={370} level={1} />
-        </>
+        <Glass x={540} y={370} level={1} />
       )}
       {drinking && (
         <>

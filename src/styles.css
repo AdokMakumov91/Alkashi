@@ -163,3 +163,31 @@ label { display: grid; gap: 8px; font-weight: 600; color: var(--muted); text-ali
 .hero-qr img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .card.home { margin-bottom: 20px; }
+
+/* ---------- сцена: босс зовёт к себе ---------- */
+.beckon { transform-origin: 420px 308px; animation: beckon .9s ease-in-out infinite; }
+@keyframes beckon { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-22deg); } }
+.bubble { animation: bubble 2.4s ease-in-out infinite; transform-origin: 400px 130px; }
+@keyframes bubble { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* ---------- телефон: бегущий человек ---------- */
+.runner-track { --rw: 76px; position: relative; height: 112px; margin: 2px 0 4px; }
+.runner-track::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 12px; border-radius: 99px; background: rgba(255,255,255,.14); }
+.lane-fill { position: absolute; left: 0; bottom: 6px; height: 12px; border-radius: 99px; width: calc(var(--rw) / 2 + (100% - var(--rw)) * var(--p)); background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .12s linear; }
+.lane-marks { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-evenly; }
+.lane-marks span { width: 3px; height: 10px; background: rgba(255,255,255,.25); border-radius: 2px; }
+.finish { position: absolute; right: 0; bottom: 14px; display: flex; align-items: flex-end; gap: 2px; font-size: 1.9rem; line-height: 1; }
+.finish-flag { font-size: 1.5rem; }
+.runner { position: absolute; bottom: 12px; width: var(--rw); height: var(--rw); left: calc((100% - var(--rw)) * var(--p)); transition: left .12s linear; overflow: visible; }
+.runner .leg, .runner .bob, .runner .glass-hold { transform-box: view-box; }
+.runner .leg { transform-origin: 44px 60px; }
+.runner-track.running .leg-a { animation: stride .38s ease-in-out infinite alternate; }
+.runner-track.running .leg-b { animation: stride .38s ease-in-out infinite alternate-reverse; }
+.runner-track.running .bob { animation: bob .19s ease-in-out infinite alternate; }
+.runner-track:not(.running) .leg-b { transform: rotate(18deg); }
+.runner-track:not(.running) .leg-a { transform: rotate(-18deg); }
+@keyframes stride { from { transform: rotate(-38deg); } to { transform: rotate(38deg); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .beckon, .bubble, .runner-track.running .leg, .runner-track.running .bob { animation: none; }
+}
