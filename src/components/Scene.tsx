@@ -84,6 +84,7 @@ function Person({
 
 export default function Scene({ phase, progress, leaderName }: Props) {
   const drinking = phase === 'countdown' || phase === 'playing' || phase === 'finished';
+  const lobby = !drinking;
   const level = 1 - Math.min(progress, 1);
   const tilt = phase === 'finished' && progress >= 1 ? 1 : 0;
 
@@ -115,37 +116,20 @@ export default function Scene({ phase, progress, leaderName }: Props) {
       <path d="M440,70 L460,34 L500,34 L520,70 Z" fill="#ffd166" />
       <path d="M440,70 L330,420 L630,420 L520,70 Z" fill="#ffd166" opacity="0.05" />
       {/* растение */}
+      {!lobby && (
       <g>
         <path d="M850,420 L836,360 L896,360 L882,420 Z" fill="#b5651d" />
         <path d="M866,360 Q820,300 836,250 Q866,300 866,360 Z" fill="#3fa35b" />
         <path d="M866,360 Q900,290 940,270 Q910,330 866,360 Z" fill="#2e8548" />
         <path d="M866,360 Q860,290 870,236 Q890,300 866,360 Z" fill="#4ec06f" />
       </g>
-
-      <Person x={300} skin="#f0c8a0" hair="#9a9aa8" suit="#1f2a44" tie="#e63946" label="БОСС" boss />
-      <Person
-        x={660}
-        skin="#e8b98f"
-        hair="#4a2f1b"
-        suit="#4a6fa5"
-        tie="#ffd166"
-        label={leaderName && drinking ? leaderName : 'СОТРУДНИК'}
-      />
-
-      {/* руки на брудершафт: предплечья скрещены */}
-      {drinking && (
-        <g className="arms" strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <path d="M352,300 L505,296" stroke="#1f2a44" strokeWidth="26" />
-          <path d="M608,300 L455,296" stroke="#4a6fa5" strokeWidth="26" />
-          <path d="M505,296 L352,226" stroke="#1f2a44" strokeWidth="24" />
-          <path d="M455,296 L608,226" stroke="#4a6fa5" strokeWidth="24" />
-          <circle cx="352" cy="226" r="15" fill="#f0c8a0" stroke="none" />
-          <circle cx="608" cy="226" r="15" fill="#e8b98f" stroke="none" />
-        </g>
       )}
 
+      {/* на заставке (лобби) на экране только мужчина: крупно, с рюмкой, зовёт к себе */}
+      <g transform={lobby ? 'translate(29 -82) scale(1.2)' : undefined}>
+        <Person x={300} skin="#f0c8a0" hair="#9a9aa8" suit="#1f2a44" tie="#e63946" label="БОСС" boss />
       {/* лобби: босс сидит с рюмкой в одной руке, другой рукой зовёт всех к себе */}
-      {!drinking && (
+      {lobby && (
         <g>
           <g strokeLinecap="round" strokeLinejoin="round" fill="none">
             {/* левая рука (на экране) держит рюмку */}
@@ -166,12 +150,35 @@ export default function Scene({ phase, progress, leaderName }: Props) {
           </g>
           <Glass x={196} y={248} level={1} />
           <g className="bubble">
-            <rect x="336" y="78" width="276" height="56" rx="28" fill="#fff" />
-            <path d="M372,130 L352,166 L398,130 Z" fill="#fff" />
-            <text x="474" y="114" textAnchor="middle" fontSize="23" fontWeight="800" fill="#140f24">
-              Эй, иди сюда! Выпьем!
+            <rect x="330" y="76" width="244" height="60" rx="30" fill="#fff" />
+            <path d="M366,132 L346,168 L392,132 Z" fill="#fff" />
+            <text x="452" y="119" textAnchor="middle" fontSize="30" fontWeight="900" fill="#140f24">
+              Жүр ішейік!
             </text>
           </g>
+        </g>
+      )}
+      </g>
+      {!lobby && (
+        <Person
+          x={660}
+          skin="#e8b98f"
+          hair="#4a2f1b"
+          suit="#4a6fa5"
+          tie="#ffd166"
+          label={leaderName && drinking ? leaderName : 'СОТРУДНИК'}
+        />
+      )}
+
+      {/* руки на брудершафт: предплечья скрещены */}
+      {drinking && (
+        <g className="arms" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path d="M352,300 L505,296" stroke="#1f2a44" strokeWidth="26" />
+          <path d="M608,300 L455,296" stroke="#4a6fa5" strokeWidth="26" />
+          <path d="M505,296 L352,226" stroke="#1f2a44" strokeWidth="24" />
+          <path d="M455,296 L608,226" stroke="#4a6fa5" strokeWidth="24" />
+          <circle cx="352" cy="226" r="15" fill="#f0c8a0" stroke="none" />
+          <circle cx="608" cy="226" r="15" fill="#e8b98f" stroke="none" />
         </g>
       )}
 
@@ -179,6 +186,8 @@ export default function Scene({ phase, progress, leaderName }: Props) {
       <rect x="40" y="396" width="880" height="34" rx="8" fill="#9a6236" />
       <rect x="60" y="430" width="840" height="110" fill="#6e4423" />
       <rect x="440" y="446" width="80" height="14" rx="7" fill="#3b2412" />
+      {!lobby && (
+      <>
       <g>
         <rect x="120" y="380" width="120" height="16" rx="4" fill="#cfd6e6" />
         <rect x="132" y="330" width="96" height="52" rx="5" fill="#2a3a63" />
@@ -186,8 +195,11 @@ export default function Scene({ phase, progress, leaderName }: Props) {
       </g>
       <rect x="725" y="384" width="90" height="12" rx="3" fill="#f5f1e8" />
       <rect x="735" y="376" width="90" height="10" rx="3" fill="#ffd9a8" />
+      </>
+      )}
 
       {/* бутылка */}
+      {!lobby && (
       <g>
         <path d="M468,396 L468,330 Q468,314 474,298 L474,262 L486,262 L486,298 Q492,314 492,330 L492,396 Z" fill="#2f8f5b" stroke="#a6f0c4" strokeWidth="2" />
         <rect x="473" y="252" width="14" height="14" rx="3" fill="#e63946" />
@@ -196,11 +208,9 @@ export default function Scene({ phase, progress, leaderName }: Props) {
           ВОДКА
         </text>
       </g>
-
-      {/* рюмки: на столе в ожидании, в руках — во время игры */}
-      {!drinking && (
-        <Glass x={540} y={370} level={1} />
       )}
+
+      {/* рюмки в руках — во время игры */}
       {drinking && (
         <>
           <Glass x={344} y={196} level={level} rotate={tilt ? 28 : 0} />
