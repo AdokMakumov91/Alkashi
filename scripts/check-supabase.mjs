@@ -1,9 +1,7 @@
 // Проверка настоящего проекта Supabase после настройки.
 // Запуск: npm run check:supabase
-// Базовая проверка использует только публичные значения из .env.local.
-// Полная проверка (вход ведущего, два гостя, победа, Realtime) включается, если задать
-// почту и пароль ведущего в переменных окружения:
-//   CHECK_HOST_EMAIL=you@mail.com CHECK_HOST_PASSWORD=пароль npm run check:supabase
+// Использует только публичные значения из .env.local. Ведущий входит анонимно, как гости:
+// почта и пароль не нужны. В конце тестовая комната закрывается.
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -70,8 +68,11 @@ ok(
 );
 if (peek.error) process.exit(1);
 
-const cr = await rpc(guest, 'create_room', { p_target: 150 });
-ok(cr.msg.includes('host_only'), 'анонимный гость не может создать комнату', 'Ответ: ' + (cr.msg || 'без ошибки!'));
+const hostProbe = newClient();
+await hostProbe.auth.signInAnonymously();
+const cr = await rpc(hostProbe, 'create_room', { p_target: 150 });
+ok(!cr.error && !!cr.data?.code, 'ведущий без регистрации может создать комнату', 'Выполните миграцию 4 (supabase/migrations/20261220000004_anonymous_hosts.sql). Ответ: ' + cr.msg);
+if (cr.data?.code) await rpc(hostProbe, 'close_room', { p_code: cr.data.code });
 
 const sel = await guest.from('rooms').select('id');
 ok(!sel.error && (sel.data ?? []).length === 0, 'гость не видит чужих комнат (RLS)');
@@ -79,22 +80,14 @@ const ins = await guest.from('rooms').insert({ code: 'HACK12', host_id: anon.dat
 ok(!!ins.error, 'прямая запись в таблицу rooms запрещена', 'Права на таблицы выданы слишком широко.');
 
 // ------------------------------------------------------------------ полная проверка
-const hostEmail = env.CHECK_HOST_EMAIL;
-const hostPass = env.CHECK_HOST_PASSWORD;
-if (!hostEmail || !hostPass) {
-  console.log(`\nБазовая проверка: ${passed} пройдено, ${failed} не пройдено.`);
-  console.log('Для полной проверки (ведущий, два гостя, победа, Realtime) задайте CHECK_HOST_EMAIL и CHECK_HOST_PASSWORD.');
-  process.exit(failed ? 1 : 0);
-}
-
 section('Ведущий и комната');
 const host = newClient();
-const li = await host.auth.signInWithPassword({ email: hostEmail, password: hostPass });
-ok(!li.error, 'вход ведущего по почте и паролю', 'Создайте аккаунт на /host и подтвердите почту. Ошибка: ' + (li.error?.message ?? ''));
+const li = await host.auth.signInAnonymously();
+ok(!li.error, 'ведущий входит без почты и пароля', li.error?.message);
 if (li.error) process.exit(1);
 
 const room = await rpc(host, 'create_room', { p_target: 20 });
-ok(!room.error && /^[A-Z2-9]{6}$/.test(room.data?.code ?? ''), `комната создана (код ${room.data?.code})`, room.msg);
+ok(!room.error && /^[A-Z2-9]{6}$/.test(room.data?.code ?? ''), `комната создана (код ${room.data?.code})`, 'Выполните миграцию 4. ' + room.msg);
 if (room.error) process.exit(1);
 const code = room.data.code;
 const roomId = room.data.id;

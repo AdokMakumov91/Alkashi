@@ -30,6 +30,7 @@ const U = {
   g1: '00000000-0000-0000-0000-0000000000b1',
   g2: '00000000-0000-0000-0000-0000000000b2',
   g3: '00000000-0000-0000-0000-0000000000b3',
+  anonHost: '00000000-0000-0000-0000-0000000000c1',
 };
 
 async function as(userId, anonymous = false) {
@@ -99,8 +100,13 @@ for (const f of files) {
 
 // ---------------------------------------------------------------- комната
 section('Создание комнаты');
+await as(U.anonHost, true);
+const anonRoom = await rpc('create_room', 150);
+check(anonRoom.is_host === true && anonRoom.status === 'lobby', 'ведущий без регистрации (анонимный вход) создаёт комнату');
+for (let i = 0; i < 29; i++) await rpc('create_room', 150);
+check(await fails('too_many_rooms', 'create_room', 150), 'лимит: не больше 30 открытых комнат на одного человека');
 await as(U.g1, true);
-check(await fails('host_only', 'create_room', 150), 'анонимный гость не может создать комнату');
+check((await db.query('select count(*)::int c from public.rooms')).rows[0].c === 0, 'чужие комнаты ведущего-аноним гость не видит');
 await as(null);
 check(await fails('permission denied', 'create_room', 150), 'без сессии (роль anon) RPC недоступны');
 

@@ -56,6 +56,7 @@ export type ErrorCode =
   | 'not_member'
   | 'not_player'
   | 'host_only'
+  | 'too_many_rooms'
   | 'bad_status'
   | 'no_players'
   | 'not_authenticated'
@@ -69,6 +70,7 @@ const KNOWN: ErrorCode[] = [
   'not_member',
   'not_player',
   'host_only',
+  'too_many_rooms',
   'bad_status',
   'no_players',
   'not_authenticated',
@@ -109,7 +111,9 @@ export function errorText(code: ErrorCode): string {
     case 'not_player':
       return 'Вы ещё не вступили в эту комнату.';
     case 'host_only':
-      return 'Создавать комнаты может только ведущий (вход по почте).';
+      return 'База ещё не обновлена: выполните в Supabase миграцию 4 (файл supabase/migrations/20261220000004_anonymous_hosts.sql).';
+    case 'too_many_rooms':
+      return 'У вас слишком много открытых комнат (максимум 30). Закройте ненужные.';
     case 'bad_status':
       return 'Сейчас это действие недоступно.';
     case 'no_players':

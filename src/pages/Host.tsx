@@ -1,6 +1,5 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import type { Session } from '@supabase/supabase-js';
 import ProjectorView from '../components/ProjectorView';
 import { api, errorText, fetchPlayers, Leaderboard, toApiError } from '../lib/api';
 import { computePhase, countdownSeconds, useRoomState, useServerNow } from '../lib/hooks';
@@ -26,74 +25,7 @@ function NotConfigured() {
   );
 }
 
-function LoginForm() {
-  const [mode, setMode] = useState<'in' | 'up'>('in');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setMsg(null);
-    try {
-      if (mode === 'in') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      } else {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/host` },
-        });
-        if (error) throw error;
-        if (!data.session) setMsg('Аккаунт создан. Подтвердите почту по ссылке из письма и войдите.');
-      }
-    } catch (err) {
-      const text = err && typeof err === 'object' && 'message' in err ? String((err as { message: string }).message) : '';
-      if (/invalid login/i.test(text)) setMsg('Неверная почта или пароль.');
-      else if (/already registered/i.test(text)) setMsg('Эта почта уже зарегистрирована — войдите.');
-      else if (/password/i.test(text)) setMsg('Пароль должен быть не короче 6 символов.');
-      else if (/fetch|network/i.test(text)) setMsg('Нет соединения с сервером.');
-      else setMsg(text || 'Не удалось войти.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="page center">
-      <form className="card" onSubmit={submit}>
-        <h1>Вход для ведущего</h1>
-        <label>
-          Почта
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        <label>
-          Пароль
-          <input
-            type="password"
-            required
-            minLength={6}
-            autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        {msg && <div className="note warn">{msg}</div>}
-        <button className="btn primary" disabled={busy}>
-          {busy ? 'Подождите…' : mode === 'in' ? 'Войти' : 'Создать аккаунт'}
-        </button>
-        <button type="button" className="btn link" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
-          {mode === 'in' ? 'Нет аккаунта? Создать' : 'Уже есть аккаунт? Войти'}
-        </button>
-      </form>
-    </div>
-  );
-}
-
-function CreateRoom({ onSignOut }: { onSignOut: () => void }) {
+function CreateRoom() {
   const navigate = useNavigate();
   const [target, setTarget] = useState(150);
   const [busy, setBusy] = useState(false);
@@ -145,9 +77,6 @@ function CreateRoom({ onSignOut }: { onSignOut: () => void }) {
             Вернуться в комнату {last}
           </button>
         )}
-        <button className="btn link" onClick={onSignOut}>
-          Выйти из аккаунта
-        </button>
       </div>
     </div>
   );
@@ -332,36 +261,56 @@ function HostRoom({ code }: { code: string }) {
 
 export default function Host() {
   const { code } = useParams();
-  const navigate = useNavigate();
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [ready, setReady] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
+  // Ведущий входит так же, как гость: анонимно, без почты и пароля.
+  // Сессия хранится в браузере, поэтому после обновления страницы ведущий остаётся хозяином комнаты.
   useEffect(() => {
     if (!isConfigured) return;
-    void supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
-  }, []);
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          const res = await supabase.auth.signInAnonymously();
+          if (res.error) throw res.error;
+        }
+        if (!cancelled) {
+          setErr(null);
+          setReady(true);
+        }
+      } catch {
+        if (!cancelled) setErr('Не удалось войти. Проверьте интернет. Если ошибка повторяется, в Supabase включите Authentication → Sign In / Providers → Anonymous Sign-Ins.');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
 
   if (!isConfigured) return <NotConfigured />;
-  if (session === undefined) {
+  if (err) {
+    return (
+      <div className="page center">
+        <div className="card">
+          <h1>Нет входа</h1>
+          <div className="note warn">{err}</div>
+          <button className="btn primary" onClick={() => setAttempt((n) => n + 1)}>
+            Повторить
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (!ready) {
     return (
       <div className="page center">
         <div className="spinner" aria-label="Загрузка" />
       </div>
     );
   }
-
-  const loggedIn = session && !session.user.is_anonymous;
-  if (!loggedIn) return <LoginForm />;
-
-  if (!code) {
-    return (
-      <CreateRoom
-        onSignOut={() => {
-          void supabase.auth.signOut().then(() => navigate('/host'));
-        }}
-      />
-    );
-  }
+  if (!code) return <CreateRoom />;
   return <HostRoom code={code.toUpperCase()} />;
 }
