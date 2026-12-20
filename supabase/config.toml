@@ -1,0 +1,6 @@
+# Настройки для Supabase CLI (нужны только если вы работаете через `supabase link` / `supabase db push`).
+project_id = "boss-shots-game"
+
+[auth]
+# Гости входят без почты и пароля — анонимный вход обязателен.
+enable_anonymous_sign_ins = true
