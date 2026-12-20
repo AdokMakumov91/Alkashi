@@ -1,12 +1,12 @@
 :root {
-  --bg: #140f24;
-  --bg2: #1f1838;
-  --panel: #2b2250;
-  --line: #4a3d86;
-  --text: #f6f2ff;
-  --muted: #b9aef0;
-  --gold: #ffd166;
-  --red: #ef476f;
+  --bg: #140709;
+  --bg2: #230b10;
+  --panel: #3a1017;
+  --line: #8f1a26;
+  --text: #fff7f2;
+  --muted: #f0b4b4;
+  --gold: #ffc233;
+  --red: #e01b2f;
   --green: #06d6a0;
   --vodka: #cfeaff;
 }
@@ -15,7 +15,7 @@
 html, body, #root { height: 100%; }
 body {
   margin: 0;
-  background: radial-gradient(1200px 700px at 50% -10%, #2d2260 0%, var(--bg) 60%);
+  background: radial-gradient(900px 600px at 100% 0%, rgba(176,18,36,.55) 0%, transparent 60%), radial-gradient(900px 600px at 0% 100%, rgba(143,13,29,.45) 0%, transparent 60%), var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -33,7 +33,7 @@ code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; 
 .btn:hover { filter: brightness(1.12); }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.primary { background: linear-gradient(180deg, #ffd166, #f4a340); color: #2a1a05; }
+.btn.primary { background: linear-gradient(180deg, #ffd24d, #f5a800); color: #2a1305; }
 .btn.danger { background: var(--red); color: #fff; }
 .btn.ghost { background: transparent; border: 2px solid var(--line); }
 .btn.link { background: transparent; color: var(--muted); padding: 8px; text-decoration: underline; }
@@ -77,27 +77,27 @@ label { display: grid; gap: 8px; font-weight: 600; color: var(--muted); text-ali
 .demo-badge { background: var(--red); padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: .95rem; }
 
 .p-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 22px; min-height: 0; align-items: center; }
-.p-stage { position: relative; border-radius: 24px; overflow: hidden; border: 3px solid var(--line); background: #2b2250; align-self: center; }
+.p-stage { position: relative; border-radius: 24px; overflow: hidden; border: 3px solid var(--line); background: #4a121b; align-self: center; }
 .scene { display: block; width: 100%; height: auto; }
 .liquid { fill: var(--vodka); opacity: .92; transition: transform .35s ease-out; }
 
-.overlay { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 8px; background: rgba(20,15,36,.62); }
-.overlay .count { font-size: clamp(6rem, 18vw, 16rem); font-weight: 900; color: var(--gold); line-height: 1; animation: pop .9s ease-out; text-shadow: 0 6px 0 #a1620f; }
+.overlay { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 8px; background: rgba(20,7,9,.64); }
+.overlay .count { font-size: clamp(6rem, 18vw, 16rem); font-weight: 900; color: var(--gold); line-height: 1; animation: pop .9s ease-out; text-shadow: 0 6px 0 #9c5f00; }
 .overlay .sub { font-size: clamp(1.1rem, 2vw, 2rem); font-weight: 700; }
 .winner-overlay .trophy { font-size: clamp(4rem, 9vw, 8rem); animation: pop .8s ease-out; }
 .winner-name { font-size: clamp(2.4rem, 6vw, 6rem); font-weight: 900; color: var(--gold); line-height: 1.05; padding: 0 20px; word-break: break-word; }
 .winner-name.small { font-size: clamp(1.8rem, 4vw, 3.4rem); color: var(--text); }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
-.goal { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px; text-align: center; font-size: clamp(1rem, 1.8vw, 1.8rem); font-weight: 700; background: rgba(20,15,36,.72); }
+.goal { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px; text-align: center; font-size: clamp(1rem, 1.8vw, 1.8rem); font-weight: 700; background: rgba(20,7,9,.74); }
 .goal b { color: var(--gold); }
 
 .p-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
-.qr-card { background: #fff; color: #140f24; border-radius: 24px; padding: 1.6vh 18px; text-align: center; display: grid; gap: 6px; }
+.qr-card { background: #fff; color: #140709; border-radius: 24px; padding: 1.6vh 18px; text-align: center; display: grid; gap: 6px; }
 .qr-card img { width: 100%; max-width: min(100%, 38vh); justify-self: center; display: block; image-rendering: pixelated; }
 .qr-ph { aspect-ratio: 1; background: #eee; border-radius: 12px; }
-.qr-hint { font-weight: 700; color: #5b4fa0; }
+.qr-hint { font-weight: 700; color: #a32a36; }
 .room-code { font-size: clamp(2.2rem, 7.5vh, 5rem); font-weight: 900; letter-spacing: .18em; line-height: 1; padding-left: .18em; }
-.join-url { font-size: .95rem; color: #5b4fa0; word-break: break-all; }
+.join-url { font-size: .95rem; color: #a32a36; word-break: break-all; }
 
 .lobby-players { background: var(--bg2); border: 2px solid var(--line); border-radius: 20px; padding: 1.2vh 16px; display: grid; gap: 1vh; }
 .lp-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; color: var(--muted); font-size: 1.2rem; }
@@ -144,10 +144,10 @@ label { display: grid; gap: 8px; font-weight: 600; color: var(--muted); text-ali
 .tap-btn {
   appearance: none; border: 0; border-radius: 36px; min-height: 52dvh; font: inherit; font-size: 3.4rem; font-weight: 900;
   color: #2a1a05; background: radial-gradient(circle at 50% 35%, #ffe08a, #f4a340 70%);
-  box-shadow: 0 10px 0 #a1620f, 0 20px 40px rgba(0,0,0,.4);
+  box-shadow: 0 10px 0 #9c5f00, 0 20px 40px rgba(0,0,0,.4);
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.tap-btn:active { transform: translateY(8px); box-shadow: 0 2px 0 #a1620f; }
+.tap-btn:active { transform: translateY(8px); box-shadow: 0 2px 0 #9c5f00; }
 
 @media (max-width: 900px) {
   .p-grid { grid-template-columns: 1fr; }
@@ -191,3 +191,17 @@ label { display: grid; gap: 8px; font-weight: 600; color: var(--muted); text-ali
 @media (prefers-reduced-motion: reduce) {
   .beckon, .bubble, .runner-track.running .leg, .runner-track.running .bob { animation: none; }
 }
+
+
+/* ---------- стиль баннера: жирные буквы с обводкой ---------- */
+.p-title h1, .winner-name, .overlay .count { -webkit-text-stroke: 7px #140709; paint-order: stroke fill; text-shadow: 0 4px 0 rgba(0,0,0,.55); }
+.p-title h1 span { color: var(--gold); }
+.winner-name.small { -webkit-text-stroke: 5px #140709; }
+.overlay .count { text-shadow: 0 6px 0 #9c1b1f; }
+.demo-badge { background: var(--red); }
+.sparks { animation: sparks 1s ease-in-out infinite; }
+@keyframes sparks { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.fizz { animation: fizz 1.6s ease-in infinite; }
+.fizz.f2 { animation-delay: .5s; } .fizz.f3 { animation-delay: 1s; }
+@keyframes fizz { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sparks, .fizz { animation: none; } }

@@ -44,7 +44,7 @@ export default function ProjectorView({
       width: 720,
       margin: 2,
       errorCorrectionLevel: 'M',
-      color: { dark: '#140f24', light: '#ffffff' },
+      color: { dark: '#140709', light: '#ffffff' },
     })
       .then((url) => {
         if (!cancelled) setQr(url);
